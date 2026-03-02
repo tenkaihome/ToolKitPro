@@ -1,0 +1,109 @@
+"use client";
+
+import { ArrowRightLeft, Copy } from "lucide-react";
+import { useState, useEffect } from "react";
+
+export default function IntegerBaseConverter() {
+    const [inputValue, setInputValue] = useState<string>("");
+    const [inputBase, setInputBase] = useState<number>(10);
+    const [values, setValues] = useState({ hex: "", dec: "", oct: "", bin: "" });
+
+    useEffect(() => {
+        try {
+            if (!inputValue) {
+                setValues({ hex: "", dec: "", oct: "", bin: "" });
+                return;
+            }
+
+            const parsed = parseInt(inputValue, inputBase);
+            if (isNaN(parsed)) {
+                setValues({ hex: "Invalid", dec: "Invalid", oct: "Invalid", bin: "Invalid" });
+                return;
+            }
+
+            setValues({
+                hex: parsed.toString(16).toUpperCase(),
+                dec: parsed.toString(10),
+                oct: parsed.toString(8),
+                bin: parsed.toString(2),
+            });
+        } catch (e) {
+            setValues({ hex: "Error", dec: "Error", oct: "Error", bin: "Error" });
+        }
+    }, [inputValue, inputBase]);
+
+    const copyToClipboard = (text: string) => {
+        if (text && text !== "Invalid" && text !== "Error") {
+            navigator.clipboard.writeText(text);
+        }
+    };
+
+    const bases = [
+        { label: "Hexadecimal (Base 16)", key: "hex" as const },
+        { label: "Decimal (Base 10)", key: "dec" as const },
+        { label: "Octal (Base 8)", key: "oct" as const },
+        { label: "Binary (Base 2)", key: "bin" as const },
+    ];
+
+    return (
+        <div className="mx-auto max-w-4xl pt-8">
+            <div className="mb-10 text-center sm:text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-cyan-600 drop-shadow-sm mb-3">
+                    Integer base converter
+                </h1>
+                <p className="text-zinc-500 dark:text-zinc-400 font-medium">
+                    Convert numbers between different bases
+                </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 mb-8">
+                <div className="relative flex-1 group">
+                    <ArrowRightLeft className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-sky-400 group-focus-within:text-sky-600 transition-colors" />
+                    <input
+                        type="text"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value.trim())}
+                        placeholder="Enter a number..."
+                        className="w-full rounded-2xl border-2 border-zinc-200 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm pl-12 pr-4 py-4 text-slate-900 outline-none focus:border-sky-500 focus:bg-white dark:border-zinc-800 dark:text-zinc-100 dark:focus:border-sky-500 dark:focus:bg-slate-900 transition-all font-medium placeholder:text-zinc-400"
+                    />
+                </div>
+                <select
+                    value={inputBase}
+                    onChange={(e) => setInputBase(Number(e.target.value))}
+                    className="rounded-2xl border-2 border-zinc-200 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm px-6 py-4 text-slate-900 outline-none focus:border-sky-500 dark:border-zinc-800 dark:text-zinc-100 transition-all font-medium appearance-none cursor-pointer sm:w-56 bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%239CA3AF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:0.65em_auto] bg-[right_1.25rem_center] bg-no-repeat"
+                >
+                    <option value={10}>Decimal (Base 10)</option>
+                    <option value={16}>Hexadecimal (Base 16)</option>
+                    <option value={8}>Octal (Base 8)</option>
+                    <option value={2}>Binary (Base 2)</option>
+                </select>
+            </div>
+
+            <div className="space-y-3 relative z-10">
+                {bases.map((base, idx) => (
+                    <div
+                        key={idx}
+                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6 rounded-2xl bg-white dark:bg-slate-900 p-2 pl-4 sm:pl-6 shadow-sm border border-zinc-200 dark:border-zinc-800 hover:border-sky-300 dark:hover:border-sky-700/50 hover:shadow-md transition-all overflow-hidden animate-in zoom-in-95 duration-300"
+                        style={{ animationDelay: `${idx * 50}ms`, animationFillMode: 'both' }}
+                    >
+                        <span className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 whitespace-nowrap min-w-[160px] tracking-wide uppercase">
+                            {base.label}
+                        </span>
+                        <div className="flex-1 flex items-center bg-zinc-50 dark:bg-black/50 rounded-xl px-4 py-3 sm:py-2 border border-zinc-100 dark:border-zinc-800/80 group-hover:bg-sky-50/50 dark:group-hover:bg-sky-900/10 transition-colors">
+                            <span className={`font-mono text-sm break-all ${values[base.key] === "Invalid" ? 'text-red-500' : 'text-zinc-800 dark:text-zinc-200'}`}>
+                                {values[base.key] || "\u00A0"}
+                            </span>
+                        </div>
+                        <button
+                            onClick={() => copyToClipboard(values[base.key])}
+                            className="hidden sm:flex mx-2 p-2.5 text-zinc-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-500/20 rounded-xl transition-all hover:scale-105 active:scale-95"
+                            title="Copy to clipboard"
+                        >
+                            <Copy className="h-4 w-4" />
+                        </button>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
